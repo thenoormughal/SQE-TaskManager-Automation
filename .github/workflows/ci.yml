@@ -1,0 +1,69 @@
+name: SQE Automated Testing Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  automated-testing:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Check dependencies
+        run: python -m pip check
+
+      - name: Set up Google Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Create reports directory
+        run: mkdir -p reports
+
+      - name: Run automated tests and coverage
+        run: |
+          python -m pytest -v \
+            --html=reports/ci_test_report.html \
+            --self-contained-html \
+            --cov=app \
+            --cov=models \
+            --cov=services \
+            --cov=routes \
+            --cov=database \
+            --cov-report=term-missing \
+            --cov-report=html:reports/coverage \
+            --cov-report=xml:reports/coverage.xml \
+            --cov-fail-under=80
+
+      - name: Upload testing reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SQE-Testing-Reports
+          path: reports/
+          retention-days: 30
