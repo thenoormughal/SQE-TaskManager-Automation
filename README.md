@@ -2,9 +2,9 @@
 # Software Quality Engineering - Task Manager Automation
 
 ![CI Pipeline](https://github.com/thenoormughal/SQE-TaskManager-Automation/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/Tests-28%20Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-40%20Cases-brightgreen)
 ![Pass Rate](https://img.shields.io/badge/Pass%20Rate-100%25-brightgreen)
-![Coverage](https://img.shields.io/badge/Code%20Coverage-89%25-brightgreen)
+![Coverage](https://img.shields.io/badge/Code%20Coverage-98%25-brightgreen)
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -177,10 +177,12 @@ SQE-TaskManager-Automation/
 |   |-- conftest.py
 |   |-- unit/
 |   |-- ui/
+|   |-- api/
 |
 |-- reports/
 |   |-- unit_test_report.html
 |   |-- selenium_test_report.html
+|   |-- api_test_report.html
 |   |-- complete_test_report.html
 |   |-- coverage.xml
 |   |-- coverage/
@@ -203,7 +205,7 @@ SQE-TaskManager-Automation/
 ```
 
 The original test_routes.py file is retained separately from the
-configured 28-test SQE suite.
+configured 40-test SQE suite.
 
 ## 10. Testing Methodology
 
@@ -260,6 +262,10 @@ Results:
 - Passed: 8
 - Failed: 0
 - Pass rate: 100%
+
+### REST API Integration Testing
+
+12 tests cover GET, POST, PUT and DELETE, including missing tasks, missing title and invalid deadlines. All 12 passed in the supplied API report.
 
 ### 10.4 Regression Testing
 
@@ -358,20 +364,10 @@ than an improvement in application accuracy.
 | Unit Testing | 10 | 10 | 0 | 100% |
 | Integration Testing | 10 | 10 | 0 | 100% |
 | Selenium UI Testing | 8 | 8 | 0 | 100% |
-| Total | 28 | 28 | 0 | 100% |
+| REST API | 12 | 12 | 0 | 100% |
+| Aggregate | 40 | 40 | 0 | 100% |
 
-Final local execution summary:
-
-- Total automated tests: 28
-- Passed: 28
-- Failed: 0
-- Skipped: 0
-- Errors: 0
-- Test pass rate: 100%
-- Execution time: approximately 53 seconds
-
-These results represent the recorded local execution of the
-configured SQE test suite.
+Evidence: historical combined run of 28 passing tests and separate API run of 12 passing tests (approximately one second). Latest required CI checks passed. Latest combined HTML summary and duration were not supplied.
 
 ## 14. Code Coverage Analysis
 
@@ -382,20 +378,22 @@ Pytest-Cov was used to measure Python statement coverage.
 | app.py | 83% |
 | database.py | 100% |
 | models.py | 100% |
-| routes.py | 80% |
-| services.py | 96% |
-| Overall Coverage | 89% |
+| routes.py | 100% |
+| services.py | 100% |
+| Overall Coverage | 98% |
 
 ### Coverage Summary
 
 | Metric | Result |
 |---|---:|
 | Total statements | 133 |
-| Covered statements | 119 |
-| Uncovered statements | 14 |
-| Overall coverage | 89% |
+| Covered statements | 131 |
+| Uncovered statements | 2 |
+| Overall coverage | 98% |
 | Minimum quality threshold | 80% |
-| Coverage above threshold | 9 percentage points |
+| Coverage above threshold | 18 percentage points |
+
+The baseline was 89% (119/133 statements); the updated suite reaches 98% (131/133).
 
 The achieved coverage exceeds the defined minimum quality gate.
 
@@ -462,15 +460,14 @@ If automated tests fail or coverage falls below the configured
 Testing reports are uploaded as GitHub Actions artifacts and
 retained for 30 days.
 
-The CI workflow has been successfully executed and merged
-into the main branch.
+The CI workflow has been successfully executed and merged into main. Branch protection requires passing status checks before merging; mandatory reviewer approval was removed for the solo workflow.
 
 ## 16. Software Quality Metrics
 
 | Quality Metric | Recorded Result |
 |---|---|
 | Test pass rate | 100% |
-| Python statement coverage | 89% |
+| Python statement coverage | 98% |
 | Initial Selenium failure rate | 50% |
 | Final Selenium failure rate | 0% |
 | Selenium pass rate improvement | 50 percentage points |
@@ -587,6 +584,12 @@ python -m pytest -v -m service
 python -m pytest -v -m ui
 ```
 
+### Run REST API Tests
+
+```bash
+python -m pytest -v -m api
+```
+
 ### Generate Complete HTML Test Report
 
 ```bash
@@ -607,6 +610,7 @@ The project generates the following reports:
 |---|---|
 | unit_test_report.html | Unit and service testing evidence |
 | selenium_test_report.html | Selenium UI test results |
+| api_test_report.html | REST API testing evidence |
 | complete_test_report.html | Complete automated test results |
 | coverage/index.html | Detailed HTML coverage report |
 | coverage.xml | Machine-readable coverage results |
@@ -642,8 +646,8 @@ final documentation.
 
 - Testing is primarily focused on functional correctness.
 - Browser automation is performed using Google Chrome.
-- Python statement coverage is 89%, not 100%.
-- Some API routes and exceptional execution paths remain uncovered.
+- Python statement coverage is 98%, not 100%.
+- Two app.py statements remain uncovered; exhaustive API input validation is not established.
 - Complete branch coverage has not been established.
 - Performance and security testing are outside the current scope.
 - Passing all automated tests does not prove the absence of defects.
@@ -667,7 +671,7 @@ Quality Engineering principles through a structured automated
 testing framework.
 
 The configured test suite achieved a 100% pass rate across
-28 automated tests and 89% Python statement coverage.
+40 automated cases (28 historical passes and 12 API passes) and 98% Python statement coverage.
 
 The Selenium automation failures identified during the initial
 execution were resolved using explicit waits, dynamic element
